@@ -1,0 +1,341 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  #mv{width:100%;aspect-ratio:16/9;background:#0a0a0a;position:relative;overflow:hidden;font-family:'Titillium Web',sans-serif;}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 0.6s ease;padding:4%;}
+  .scene.active{opacity:1;}
+  #prog{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,#c9a84c,#f5d77a);width:0%;transition:width 0.1s linear;}
+  #lang-btn{position:absolute;top:3%;right:3%;background:#c9a84c22;border:1px solid #c9a84c55;color:#c9a84c;font-family:'Titillium Web',sans-serif;font-size:clamp(8px,1.2vw,12px);letter-spacing:1px;padding:1% 2.5%;border-radius:4px;cursor:pointer;z-index:10;}
+  #lang-btn:hover{background:#c9a84c44;}
+  #play-btn{position:absolute;bottom:3%;right:3%;background:#c9a84c22;border:1px solid #c9a84c55;color:#c9a84c;font-family:'Titillium Web',sans-serif;font-size:clamp(8px,1.2vw,12px);padding:1% 2.5%;border-radius:4px;cursor:pointer;z-index:10;}
+  #play-btn:hover{background:#c9a84c44;}
+  #dots{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;}
+  .dot{width:6px;height:6px;border-radius:50%;background:#333;transition:background 0.3s;}
+  .dot.on{background:#c9a84c;}
+  #bg-cv{position:absolute;inset:0;pointer-events:none;opacity:0.28;}
+
+  /* S1 opener */
+  #s1 .tag{font-size:clamp(9px,1.3vw,13px);letter-spacing:4px;color:#c9a84c;text-transform:uppercase;margin-bottom:2%;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.25s;}
+  #s1 .headline{font-size:clamp(18px,3.8vw,40px);font-weight:700;color:#fff;text-align:center;line-height:1.2;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.5s;}
+  #s1 .sub{font-size:clamp(10px,1.5vw,15px);color:#777;text-align:center;margin-top:2%;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.75s;}
+  #s1.active .tag,#s1.active .headline,#s1.active .sub{opacity:1;transform:translateY(0);}
+  #s1 .logo-wrap{margin-bottom:3%;}
+
+  /* S2 pregunta */
+  #s2 .ql{font-size:clamp(14px,2.8vw,30px);font-weight:600;color:#fff;text-align:center;line-height:1.4;opacity:0;transform:translateY(12px);transition:all 0.5s ease;}
+  #s2 .ql.d1{transition-delay:0.2s;}
+  #s2 .ql.d2{transition-delay:0.5s;}
+  #s2 .ql.d3{transition-delay:0.8s;color:#c9a84c;font-size:clamp(10px,1.6vw,16px);margin-top:3%;}
+  #s2.active .ql{opacity:1;transform:translateY(0);}
+
+  /* S3 pilares */
+  #s3 .s3t{font-size:clamp(12px,2vw,20px);font-weight:700;color:#fff;margin-bottom:4%;text-align:center;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.1s;}
+  #s3.active .s3t{opacity:1;transform:translateY(0);}
+  #s3 .cards{display:flex;gap:2%;width:100%;justify-content:center;}
+  .pcard{flex:1;max-width:28%;border:1px solid #c9a84c44;border-radius:8px;padding:4% 3%;text-align:center;opacity:0;transform:translateY(14px);transition:all 0.5s ease;background:#111;}
+  .pcard.d1{transition-delay:0.25s;}.pcard.d2{transition-delay:0.5s;}.pcard.d3{transition-delay:0.75s;}
+  #s3.active .pcard{opacity:1;transform:translateY(0);}
+  .pcard .icon{width:clamp(26px,3.8vw,42px);height:clamp(26px,3.8vw,42px);margin:0 auto 8% auto;}
+  .pcard .ct{font-size:clamp(9px,1.2vw,12px);font-weight:700;color:#c9a84c;margin-bottom:4%;letter-spacing:1px;}
+  .pcard .cd{font-size:clamp(8px,1.1vw,11px);color:#aaa;line-height:1.5;}
+
+  /* S4 flujo */
+  #s4 .ft{font-size:clamp(12px,2vw,20px);font-weight:700;color:#fff;margin-bottom:5%;text-align:center;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.1s;}
+  #s4.active .ft{opacity:1;transform:translateY(0);}
+  .flow-row{display:flex;align-items:center;justify-content:center;gap:1%;width:100%;}
+  .fstep{display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:scale(0.85);transition:all 0.45s ease;}
+  .fstep.d1{transition-delay:0.2s;}.fstep.d2{transition-delay:0.4s;}.fstep.d3{transition-delay:0.6s;}.fstep.d4{transition-delay:0.8s;}
+  #s4.active .fstep{opacity:1;transform:scale(1);}
+  .fnum{width:clamp(26px,3.8vw,42px);height:clamp(26px,3.8vw,42px);border-radius:50%;border:1.5px solid #c9a84c;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,1.5vw,15px);font-weight:700;color:#c9a84c;margin-bottom:6%;}
+  .ftxt{font-size:clamp(8px,1.1vw,11px);color:#ccc;max-width:clamp(58px,8.5vw,88px);line-height:1.4;}
+  .farrow{color:#c9a84c44;font-size:clamp(14px,2vw,22px);flex-shrink:0;opacity:0;transition:opacity 0.4s ease 1s;}
+  #s4.active .farrow{opacity:1;}
+
+  /* S5 beneficios */
+  #s5 .bt{font-size:clamp(12px,2vw,20px);font-weight:700;color:#fff;text-align:center;margin-bottom:4%;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.1s;}
+  #s5.active .bt{opacity:1;transform:translateY(0);}
+  .ben-list{display:flex;flex-direction:column;gap:3%;width:100%;max-width:78%;}
+  .bitem{display:flex;align-items:flex-start;gap:3%;opacity:0;transform:translateX(-12px);transition:all 0.45s ease;background:#111;border-left:2px solid #c9a84c;border-radius:0 6px 6px 0;padding:2.5% 3%;}
+  .bitem.d1{transition-delay:0.2s;}.bitem.d2{transition-delay:0.4s;}.bitem.d3{transition-delay:0.6s;}
+  #s5.active .bitem{opacity:1;transform:translateX(0);}
+  .bicon{color:#c9a84c;font-size:clamp(12px,1.8vw,18px);margin-top:1px;flex-shrink:0;}
+  .btxt{font-size:clamp(9px,1.2vw,12px);color:#ccc;line-height:1.5;}
+  .btxt strong{color:#fff;}
+
+  /* S6 CTA */
+  #s6 .cta-label{font-size:clamp(8px,1.2vw,12px);letter-spacing:3px;color:#c9a84c;text-transform:uppercase;margin-bottom:2%;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.15s;}
+  #s6 .cta-name{font-size:clamp(16px,3.2vw,34px);font-weight:700;color:#fff;text-align:center;line-height:1.2;margin-bottom:3%;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.4s;}
+  #s6 .cta-contacts{display:flex;flex-direction:column;align-items:center;gap:2%;opacity:0;transition:all 0.5s ease 0.65s;}
+  #s6.active .cta-label,#s6.active .cta-name{opacity:1;transform:translateY(0);}
+  #s6.active .cta-contacts{opacity:1;}
+  .ct-row{display:flex;align-items:center;gap:2%;font-size:clamp(8px,1.2vw,12px);color:#aaa;}
+  .ct-row .ico{color:#c9a84c;font-size:clamp(10px,1.4vw,13px);}
+  .ct-row a{color:#c9a84c;text-decoration:none;}
+  #s6 .divider{width:40px;height:1px;background:#c9a84c44;margin:2% 0;}
+  #s6 .cta-logo{opacity:0;transform:scale(0.9);transition:all 0.5s ease 1.1s;margin-top:3%;}
+  #s6.active .cta-logo{opacity:1;transform:scale(1);}
+  #s6 .cri-badge{font-size:clamp(7px,1vw,10px);letter-spacing:2px;color:#555;margin-top:1%;}
+</style>
+
+<div id="mv">
+  <canvas id="bg-cv"></canvas>
+
+  <!-- S1 Opener -->
+  <div class="scene" id="s1">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 80 80" width="clamp(44px,7vw,72px)" height="clamp(44px,7vw,72px)" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c9a84c"/><stop offset="50%" stop-color="#f5d77a"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs>
+        <circle cx="40" cy="40" r="38" fill="none" stroke="url(#g1)" stroke-width="2.5"/>
+        <circle cx="40" cy="40" r="28" fill="none" stroke="url(#g1)" stroke-width="2"/>
+        <circle cx="40" cy="40" r="18" fill="none" stroke="url(#g1)" stroke-width="2"/>
+        <circle cx="40" cy="40" r="9" fill="none" stroke="url(#g1)" stroke-width="2"/>
+        <path d="M40 2L40 18 M40 62L40 78 M2 40L18 40 M62 40L78 40" stroke="url(#g1)" stroke-width="2.5" fill="none"/>
+        <path d="M26 40 A14 14 0 1 1 40 26" stroke="url(#g1)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="tag" id="s1-tag"></div>
+    <div class="headline" id="s1-h"></div>
+    <div class="sub" id="s1-s"></div>
+  </div>
+
+  <!-- S2 Problema -->
+  <div class="scene" id="s2">
+    <div class="ql d1" id="s2-l1"></div>
+    <div class="ql d2" id="s2-l2"></div>
+    <div class="ql d3" id="s2-l3"></div>
+  </div>
+
+  <!-- S3 Pilares CRI -->
+  <div class="scene" id="s3">
+    <div class="s3t" id="s3-t"></div>
+    <div class="cards">
+      <div class="pcard d1">
+        <svg class="icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="22" r="20" fill="none" stroke="#c9a84c" stroke-width="1.5"/><path d="M14 22L20 28L30 16" stroke="#c9a84c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="ct" id="s3-c1t"></div><div class="cd" id="s3-c1d"></div>
+      </div>
+      <div class="pcard d2">
+        <svg class="icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="14" width="28" height="20" rx="3" fill="none" stroke="#c9a84c" stroke-width="1.5"/><circle cx="22" cy="24" r="4" fill="none" stroke="#c9a84c" stroke-width="1.5"/><path d="M8 20L36 20" stroke="#c9a84c" stroke-width="1.5"/></svg>
+        <div class="ct" id="s3-c2t"></div><div class="cd" id="s3-c2d"></div>
+      </div>
+      <div class="pcard d3">
+        <svg class="icon" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="22" r="8" fill="none" stroke="#c9a84c" stroke-width="1.5"/><circle cx="30" cy="22" r="8" fill="none" stroke="#c9a84c" stroke-width="1.5"/><path d="M20 16 Q22 22 20 28" fill="none" stroke="#c9a84c" stroke-width="1.5"/><path d="M24 16 Q22 22 24 28" fill="none" stroke="#c9a84c" stroke-width="1.5"/></svg>
+        <div class="ct" id="s3-c3t"></div><div class="cd" id="s3-c3d"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 Proceso -->
+  <div class="scene" id="s4">
+    <div class="ft" id="s4-t"></div>
+    <div class="flow-row">
+      <div class="fstep d1"><div class="fnum">1</div><div class="ftxt" id="s4-f1"></div></div>
+      <div class="farrow">›</div>
+      <div class="fstep d2"><div class="fnum">2</div><div class="ftxt" id="s4-f2"></div></div>
+      <div class="farrow">›</div>
+      <div class="fstep d3"><div class="fnum">3</div><div class="ftxt" id="s4-f3"></div></div>
+      <div class="farrow">›</div>
+      <div class="fstep d4"><div class="fnum">4</div><div class="ftxt" id="s4-f4"></div></div>
+    </div>
+  </div>
+
+  <!-- S5 Beneficios -->
+  <div class="scene" id="s5">
+    <div class="bt" id="s5-t"></div>
+    <div class="ben-list">
+      <div class="bitem d1"><span class="bicon">◆</span><div class="btxt" id="s5-b1"></div></div>
+      <div class="bitem d2"><span class="bicon">◆</span><div class="btxt" id="s5-b2"></div></div>
+      <div class="bitem d3"><span class="bicon">◆</span><div class="btxt" id="s5-b3"></div></div>
+    </div>
+  </div>
+
+  <!-- S6 CTA con datos Emilio -->
+  <div class="scene" id="s6">
+    <div class="cta-label" id="s6-lbl"></div>
+    <div class="cta-name" id="s6-name"></div>
+    <div class="cta-contacts">
+      <div class="ct-row">
+        <span class="ico">✆</span>
+        <span>RD: <a href="tel:+18293228166">+1 829-322-8166</a></span>
+        <span style="color:#444;margin:0 1%;">·</span>
+        <span>ESP: <a href="tel:+34601165444">+34 601 165 444</a></span>
+      </div>
+      <div class="ct-row">
+        <span class="ico">✉</span>
+        <a href="mailto:emiliodh@gmail.com">emiliodh@gmail.com</a>
+      </div>
+      <div class="divider"></div>
+      <div class="ct-row" style="flex-direction:column;align-items:center;gap:4px;">
+        <span style="font-size:clamp(7px,1vw,10px);color:#555;letter-spacing:1px;" id="s6-link-lbl"></span>
+        <a href="https://protolium.com/inbound/buyer?cri_ref=CRI-TVBJSR9P" style="font-size:clamp(8px,1.1vw,11px);color:#c9a84c;word-break:break-all;text-align:center;">protolium.com/inbound/buyer?cri_ref=CRI-TVBJSR9P</a>
+        <a id="wa-btn" href="https://wa.me/18293228166?text=Hola%20Emilio%2C%20soy%20de%20una%20agencia%20inmobiliaria%20y%20me%20interesa%20colaborar%20con%20Protolium" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:#25D366;color:#fff;font-family:'Titillium Web',sans-serif;font-size:clamp(8px,1.1vw,11px);font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:4px;text-decoration:none;margin-top:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          ESCRIBIR POR WHATSAPP
+        </a>
+      </div>
+    </div>
+    <div class="cta-logo">
+      <svg viewBox="0 0 190 38" width="clamp(100px,17vw,170px)" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c9a84c"/><stop offset="50%" stop-color="#f5d77a"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs>
+        <circle cx="19" cy="19" r="17" fill="none" stroke="url(#g2)" stroke-width="1.5"/>
+        <circle cx="19" cy="19" r="11" fill="none" stroke="url(#g2)" stroke-width="1.2"/>
+        <circle cx="19" cy="19" r="5.5" fill="none" stroke="url(#g2)" stroke-width="1.2"/>
+        <path d="M19 2L19 13 M19 25L19 36 M2 19L13 19 M25 19L36 19" stroke="url(#g2)" stroke-width="1.5" fill="none"/>
+        <path d="M13 19 A8 8 0 1 1 19 11" stroke="url(#g2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <text x="44" y="26" font-family="'Titillium Web',sans-serif" font-size="19" font-weight="700" fill="url(#g2)" letter-spacing="2">PROTOLIUM</text>
+      </svg>
+      <div class="cri-badge">CRYPTO REAL ESTATE INTEGRATOR</div>
+    </div>
+  </div>
+
+  <button id="lang-btn">EN</button>
+  <button id="play-btn">⏸</button>
+  <div id="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div id="prog"></div>
+</div>
+
+<script>
+const C = {
+  es:{
+    s1tag:"PROTOLIUM · CRI",
+    s1h:"Un nuevo mercado global de compradores\npara sus inmuebles de lujo",
+    s1s:"Crypto Real Estate Integrator",
+    s2l1:"¿Tiene propiedades premium\nque tardan en venderse?",
+    s2l2:"Hay compradores internacionales con liquidez cripto\nbuscando activos como los suyos.",
+    s2l3:"Protolium conecta ambos mundos con total seguridad jurídica.",
+    s3t:"¿Qué hace Protolium CRI por su agencia?",
+    s3c1t:"VERIFICACIÓN",s3c1d:"Certificamos la propiedad para el comprador remoto. Confianza total desde el primer momento.",
+    s3c2t:"TRAZABILIDAD",s3c2d:"Auditamos la solvencia cripto del comprador. Origen del capital verificado, sin riesgos.",
+    s3c3t:"INTEGRACIÓN",s3c3d:"Gestionamos la conversión completa. El vendedor decide en qué moneda cobra.",
+    s4t:"Así de sencillo funciona",
+    s4f1:"Nos presenta el inmueble",s4f2:"Verificamos y publicamos globalmente",s4f3:"Comprador cripto cualificado",s4f4:"Cierre con garantía legal",
+    s5t:"Ventajas para su agencia",
+    s5b1:"<strong>Acceso a un mercado global</strong> de inversores con liquidez en activos digitales, sin necesidad de conocimiento cripto.",
+    s5b2:"<strong>Cero riesgo operativo</strong>: Protolium gestiona toda la verificación, trazabilidad y documentación.",
+    s5b3:"<strong>Acelere la venta</strong> de sus activos más significativos ampliando exponencialmente el universo de compradores.",
+    s6lbl:"Su CRI en República Dominicana y España",
+    s6name:"Emilio Domínguez",
+    s6link:"Acceso directo para compradores de su agencia",
+  },
+  en:{
+    s1tag:"PROTOLIUM · CRI",
+    s1h:"A new global buyer market\nfor your luxury properties",
+    s1s:"Crypto Real Estate Integrator",
+    s2l1:"Do you have premium properties\nthat take too long to sell?",
+    s2l2:"International buyers with crypto liquidity\nare looking for assets like yours.",
+    s2l3:"Protolium connects both worlds with full legal certainty.",
+    s3t:"What does Protolium CRI do for your agency?",
+    s3c1t:"VERIFICATION",s3c1d:"We certify the property for the remote buyer. Full trust from day one.",
+    s3c2t:"TRACEABILITY",s3c2d:"We audit the buyer's crypto solvency. Verified capital origin, zero risk.",
+    s3c3t:"INTEGRATION",s3c3d:"We manage the full conversion. The seller chooses which currency to receive.",
+    s4t:"This is how it works",
+    s4f1:"You submit the property",s4f2:"We verify & publish globally",s4f3:"Qualified crypto buyer found",s4f4:"Legal-compliant closing",
+    s5t:"Benefits for your agency",
+    s5b1:"<strong>Access to a global market</strong> of investors with digital asset liquidity — no crypto expertise required.",
+    s5b2:"<strong>Zero operational risk</strong>: Protolium handles all verification, traceability and documentation.",
+    s5b3:"<strong>Accelerate the sale</strong> of your most significant assets by exponentially expanding the buyer universe.",
+    s6lbl:"Your CRI in Dominican Republic & Spain",
+    s6name:"Emilio Domínguez",
+    s6link:"Direct access link for your agency",
+  }
+};
+
+let lang='es', cur=0, paused=false, tmr=null, pStart=null, pEl=0, af=null;
+const DUR=[7000,7000,8500,8500,8500,12000];
+
+function nl(s){return s.replace(/\n/g,'<br>');}
+function applyLang(){
+  const c=C[lang];
+  document.getElementById('s1-tag').textContent=c.s1tag;
+  document.getElementById('s1-h').innerHTML=nl(c.s1h);
+  document.getElementById('s1-s').textContent=c.s1s;
+  document.getElementById('s2-l1').innerHTML=nl(c.s2l1);
+  document.getElementById('s2-l2').innerHTML=nl(c.s2l2);
+  document.getElementById('s2-l3').innerHTML=nl(c.s2l3);
+  document.getElementById('s3-t').textContent=c.s3t;
+  document.getElementById('s3-c1t').textContent=c.s3c1t;document.getElementById('s3-c1d').textContent=c.s3c1d;
+  document.getElementById('s3-c2t').textContent=c.s3c2t;document.getElementById('s3-c2d').textContent=c.s3c2d;
+  document.getElementById('s3-c3t').textContent=c.s3c3t;document.getElementById('s3-c3d').textContent=c.s3c3d;
+  document.getElementById('s4-t').textContent=c.s4t;
+  document.getElementById('s4-f1').textContent=c.s4f1;document.getElementById('s4-f2').textContent=c.s4f2;
+  document.getElementById('s4-f3').textContent=c.s4f3;document.getElementById('s4-f4').textContent=c.s4f4;
+  document.getElementById('s5-t').textContent=c.s5t;
+  document.getElementById('s5-b1').innerHTML=c.s5b1;document.getElementById('s5-b2').innerHTML=c.s5b2;document.getElementById('s5-b3').innerHTML=c.s5b3;
+  document.getElementById('s6-lbl').textContent=c.s6lbl;
+  document.getElementById('s6-name').textContent=c.s6name;
+  document.getElementById('s6-link-lbl').textContent=c.s6link;
+}
+
+function showScene(i){
+  document.querySelectorAll('.scene').forEach((s,j)=>s.classList.toggle('active',j===i));
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  cur=i;
+}
+
+function startProg(dur){
+  if(af)cancelAnimationFrame(af);
+  const bar=document.getElementById('prog');
+  pStart=performance.now();
+  function tick(now){
+    if(paused)return;
+    const el=(now-pStart)+pEl;
+    bar.style.width=Math.min(100,(el/dur)*100)+'%';
+    if(el<dur)af=requestAnimationFrame(tick);
+  }
+  af=requestAnimationFrame(tick);
+}
+
+function sched(dur){
+  if(tmr)clearTimeout(tmr);
+  tmr=setTimeout(()=>{
+    pEl=0;const nx=(cur+1)%6;
+    showScene(nx);const d=DUR[nx];
+    startProg(d);sched(d);
+  },dur-pEl);
+}
+
+function startFrom(i){
+  pEl=0;showScene(i);
+  const d=DUR[i];startProg(d);sched(d);
+}
+
+document.getElementById('lang-btn').addEventListener('click',e=>{
+  e.stopPropagation();
+  lang=lang==='es'?'en':'es';
+  document.getElementById('lang-btn').textContent=lang==='es'?'EN':'ES';
+  applyLang();
+});
+
+/* Pausa al tocar/clicar la pantalla */
+document.getElementById('mv').addEventListener('click',function(e){
+  if(e.target.closest('#lang-btn')||e.target.closest('#play-btn')||e.target.closest('a')||e.target.closest('#wa-btn'))return;
+  paused=!paused;
+  document.getElementById('play-btn').textContent=paused?'▶':'⏸';
+  if(!paused){pStart=performance.now();const d=DUR[cur];startProg(d);sched(d);}
+  else{
+    if(tmr)clearTimeout(tmr);if(af)cancelAnimationFrame(af);
+    const bar=document.getElementById('prog');
+    pEl=parseFloat(bar.style.width)/100*DUR[cur];
+  }
+});
+
+document.getElementById('play-btn').addEventListener('click',e=>{
+  e.stopPropagation();
+  paused=!paused;
+  document.getElementById('play-btn').textContent=paused?'▶':'⏸';
+  if(!paused){pStart=performance.now();const d=DUR[cur];startProg(d);sched(d);}
+  else{
+    if(tmr)clearTimeout(tmr);if(af)cancelAnimationFrame(af);
+    const bar=document.getElementById('prog');
+    pEl=parseFloat(bar.style.width)/100*DUR[cur];
+  }
+});
+
+const cv=document.getElementById('bg-cv');const cx=cv.getContext('2d');let pts=[];
+function resz(){const el=document.getElementById('mv');cv.width=el.offsetWidth;cv.height=el.offsetHeight;}
+function initPts(){pts=[];for(let i=0;i<38;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+0.4,vx:(Math.random()-0.5)*0.28,vy:(Math.random()-0.5)*0.28,a:Math.random()*0.55+0.2});}
+function drawPts(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(201,168,76,${p.a})`;cx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;});requestAnimationFrame(drawPts);}
+window.addEventListener('resize',()=>{resz();initPts();});
+resz();initPts();drawPts();
+applyLang();startFrom(0);
+</script>

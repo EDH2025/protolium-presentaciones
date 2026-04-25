@@ -1,0 +1,494 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+#wrap{
+  width:100%;
+  aspect-ratio:16/9;
+  background:#0a0a0a;
+  position:relative;
+  overflow:hidden;
+  font-family:'Titillium Web',sans-serif;
+}
+
+canvas#bgc{position:absolute;inset:0;pointer-events:none;}
+
+/* ── Scenes ── */
+.sc{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  opacity:0;transition:opacity .65s ease;
+  padding:5% 8%;
+  text-align:center;
+}
+.sc.on{opacity:1;}
+
+/* ── Progress bar ── */
+#pbar{
+  position:absolute;bottom:0;left:0;
+  height:3px;width:0%;
+  background:linear-gradient(90deg,#c9a84c,#f5d77a);
+  transition:width .1s linear;
+  z-index:20;
+}
+
+/* ── Buttons ── */
+.ctrl{
+  position:absolute;
+  background:#c9a84c18;
+  border:1px solid #c9a84c50;
+  color:#c9a84c;
+  font-family:'Titillium Web',sans-serif;
+  font-size:11px;letter-spacing:1px;
+  padding:5px 12px;border-radius:4px;
+  cursor:pointer;z-index:20;
+}
+.ctrl:hover{background:#c9a84c35;}
+#btnLang{top:3%;right:3%;}
+#btnPlay{bottom:4.5%;right:3%;}
+
+/* ── Dots ── */
+#dots{
+  position:absolute;bottom:5%;left:50%;
+  transform:translateX(-50%);
+  display:flex;gap:7px;z-index:20;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:#2a2a2a;transition:background .3s;}
+.dot.on{background:#c9a84c;}
+
+/* ── Gold text ── */
+.gold{
+  background:linear-gradient(135deg,#c9a84c 0%,#f5d77a 45%,#c9a84c 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* ── Fade-up children ── */
+.fu{opacity:0;transform:translateY(14px);transition:opacity .5s ease, transform .5s ease;}
+.sc.on .fu{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.15s;} .d2{transition-delay:.35s;} .d3{transition-delay:.55s;} .d4{transition-delay:.75s;} .d5{transition-delay:.95s;}
+
+/* ── Fade-in ── */
+.fi{opacity:0;transition:opacity .5s ease;}
+.sc.on .fi{opacity:1;}
+
+/* ── Slide-right ── */
+.sr{opacity:0;transform:translateX(-14px);transition:opacity .45s ease, transform .45s ease;}
+.sc.on .sr{opacity:1;transform:translateX(0);}
+
+/* ═══ S1 OPENER ═══ */
+#s1 .eyebrow{font-size:11px;letter-spacing:5px;color:#c9a84c;text-transform:uppercase;margin-bottom:10px;}
+#s1 .h1{font-size:clamp(18px,3.6vw,38px);font-weight:700;color:#fff;line-height:1.2;margin-bottom:8px;}
+#s1 .sub1{font-size:clamp(11px,1.5vw,14px);color:#666;}
+
+/* ═══ S2 STATS ═══ */
+#s2 .s-title{font-size:clamp(12px,1.8vw,18px);font-weight:600;color:#fff;margin-bottom:5%;}
+#s2 .stat-row{display:flex;gap:3%;width:100%;justify-content:center;margin-bottom:4%;}
+.scard{
+  flex:1;max-width:30%;
+  background:#111;
+  border:1px solid #c9a84c30;
+  border-radius:8px;
+  padding:5% 4%;
+}
+.scard .sn{font-size:clamp(20px,3.8vw,38px);font-weight:700;}
+.scard .sl{font-size:clamp(9px,1.1vw,11px);color:#777;margin-top:6%;line-height:1.4;}
+#s2 .s-note{font-size:clamp(10px,1.3vw,13px);color:#888;line-height:1.5;max-width:80%;}
+
+/* ═══ S3 NO CRIPTO ═══ */
+#s3 .h3{font-size:clamp(14px,2.6vw,28px);font-weight:700;color:#fff;margin-bottom:6%;line-height:1.2;}
+#s3 .row3{display:flex;flex-direction:column;gap:3%;width:100%;max-width:72%;}
+.ritem{
+  display:flex;align-items:flex-start;gap:3%;
+  background:#111;
+  border-left:2px solid #c9a84c;
+  border-radius:0 6px 6px 0;
+  padding:3% 4%;
+  text-align:left;
+}
+.ritem .rcheck{
+  flex-shrink:0;margin-top:1px;
+  width:18px;height:18px;
+  border-radius:50%;
+  border:1.5px solid #c9a84c;
+  display:flex;align-items:center;justify-content:center;
+}
+.ritem .rcheck svg{width:9px;height:9px;}
+.ritem .rt{font-size:clamp(9px,1.2vw,12px);color:#ccc;line-height:1.55;}
+.ritem .rt strong{color:#fff;}
+
+/* ═══ S4 PROTECCIÓN ═══ */
+#s4 .h4{font-size:clamp(12px,1.9vw,19px);font-weight:700;color:#fff;margin-bottom:5%;}
+#s4 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:3%;width:100%;max-width:80%;}
+.gcard{
+  background:#111;
+  border:1px solid #c9a84c25;
+  border-radius:8px;
+  padding:5% 5%;
+  text-align:left;
+}
+.gcard .gt{font-size:clamp(8px,1vw,10px);font-weight:700;color:#c9a84c;letter-spacing:1.5px;margin-bottom:6%;}
+.gcard .gd{font-size:clamp(8px,1.05vw,10.5px);color:#999;line-height:1.55;}
+
+/* ═══ S5 MONEDAS ═══ */
+#s5 .h5{font-size:clamp(12px,1.9vw,19px);font-weight:700;color:#fff;margin-bottom:5%;}
+#s5 .coins{display:flex;gap:2.5%;width:100%;justify-content:center;}
+.coin{
+  flex:1;max-width:22%;
+  border-radius:8px;
+  padding:4% 3%;
+  text-align:center;
+}
+.coin.hi{border:2px solid #c9a84c;background:#c9a84c0c;}
+.coin.lo{border:1px solid #333;background:#0f0f0f;}
+.coin .cl{font-size:clamp(7px,0.9vw,9px);letter-spacing:2px;color:#c9a84c;margin-bottom:8%;}
+.coin .cv{font-size:clamp(13px,2.2vw,22px);font-weight:700;color:#fff;margin-bottom:6%;}
+.coin .cd{font-size:clamp(7px,0.85vw,9px);color:#666;line-height:1.4;}
+#s5 .cnote{font-size:clamp(8px,1vw,10px);color:#444;margin-top:4%;line-height:1.4;max-width:85%;}
+
+/* ═══ S6 CTA ═══ */
+#s6 .h6{font-size:clamp(13px,2.3vw,24px);font-weight:700;color:#fff;margin-bottom:5%;line-height:1.25;}
+#s6 .contacts{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:4%;}
+.ctrow{display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.2vw,12px);color:#aaa;}
+.ctrow .ico{color:#c9a84c;font-size:13px;flex-shrink:0;}
+.ctrow a{color:#c9a84c;text-decoration:none;}
+.ctrow a:hover{text-decoration:underline;}
+.sep{width:36px;height:1px;background:#c9a84c30;margin:4px 0;}
+.linklbl{font-size:clamp(7px,0.9vw,9px);color:#444;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.linkurl{font-size:clamp(7px,0.9vw,10px);color:#c9a84c;word-break:break-all;text-align:center;}
+.linkurl a{color:#c9a84c;text-decoration:none;}
+</style>
+
+<div id="wrap">
+<canvas id="bgc"></canvas>
+
+<!-- S1: OPENER CON LOGO -->
+<div class="sc" id="s1">
+  <div class="fu d1">
+    <svg viewBox="0 0 80 80" style="width:clamp(42px,6.5vw,68px);height:clamp(42px,6.5vw,68px);display:block;margin:0 auto 10px;" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c9a84c"/><stop offset="50%" stop-color="#f5d77a"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="37" fill="none" stroke="url(#lg1)" stroke-width="2.5"/>
+      <circle cx="40" cy="40" r="27" fill="none" stroke="url(#lg1)" stroke-width="2"/>
+      <circle cx="40" cy="40" r="17" fill="none" stroke="url(#lg1)" stroke-width="1.8"/>
+      <circle cx="40" cy="40" r="8"  fill="none" stroke="url(#lg1)" stroke-width="1.8"/>
+      <path d="M40 3L40 17 M40 63L40 77 M3 40L17 40 M63 40L77 40" stroke="url(#lg1)" stroke-width="2.5" fill="none"/>
+      <path d="M25 40 A15 15 0 1 1 40 25" stroke="url(#lg1)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="fu d2 eyebrow" id="s1-ey"></div>
+  <div class="fu d3 h1" id="s1-h1"></div>
+  <div class="fu d4 sub1" id="s1-sub"></div>
+</div>
+
+<!-- S2: MERCADO GLOBAL -->
+<div class="sc" id="s2">
+  <div class="fu d1 s-title" id="s2-t"></div>
+  <div class="stat-row">
+    <div class="scard fu d2"><div class="sn gold">+500M</div><div class="sl" id="s2-l1"></div></div>
+    <div class="scard fu d3"><div class="sn gold">$2.5T</div><div class="sl" id="s2-l2"></div></div>
+    <div class="scard fu d4"><div class="sn gold">180+</div><div class="sl" id="s2-l3"></div></div>
+  </div>
+  <div class="fu d5 s-note" id="s2-note"></div>
+</div>
+
+<!-- S3: NO NECESITA CRIPTO -->
+<div class="sc" id="s3">
+  <div class="fu d1 h3" id="s3-h"></div>
+  <div class="row3">
+    <div class="ritem sr d2">
+      <div class="rcheck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rt" id="s3-b1"></div>
+    </div>
+    <div class="ritem sr d3">
+      <div class="rcheck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rt" id="s3-b2"></div>
+    </div>
+    <div class="ritem sr d4">
+      <div class="rcheck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rt" id="s3-b3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: PROTECCIÓN VENDEDOR -->
+<div class="sc" id="s4">
+  <div class="fu d1 h4" id="s4-h"></div>
+  <div class="grid4">
+    <div class="gcard fu d2"><div class="gt" id="s4-t1"></div><div class="gd" id="s4-d1"></div></div>
+    <div class="gcard fu d3"><div class="gt" id="s4-t2"></div><div class="gd" id="s4-d2"></div></div>
+    <div class="gcard fu d4"><div class="gt" id="s4-t3"></div><div class="gd" id="s4-d3"></div></div>
+    <div class="gcard fu d5"><div class="gt" id="s4-t4"></div><div class="gd" id="s4-d4"></div></div>
+  </div>
+</div>
+
+<!-- S5: MONEDAS -->
+<div class="sc" id="s5">
+  <div class="fu d1 h5" id="s5-h"></div>
+  <div class="coins">
+    <div class="coin hi fu d2"><div class="cl" id="s5-l1"></div><div class="cv" id="s5-v1"></div><div class="cd" id="s5-d1"></div></div>
+    <div class="coin lo fu d3"><div class="cl" id="s5-l2"></div><div class="cv" id="s5-v2"></div><div class="cd" id="s5-d2"></div></div>
+    <div class="coin lo fu d4"><div class="cl" id="s5-l3"></div><div class="cv" id="s5-v3"></div><div class="cd" id="s5-d3"></div></div>
+    <div class="coin lo fu d5"><div class="cl" id="s5-l4"></div><div class="cv" id="s5-v4"></div><div class="cd" id="s5-d4"></div></div>
+  </div>
+  <div class="fu d5 cnote" id="s5-note"></div>
+</div>
+
+<!-- S6: CTA + CONTACTO -->
+<div class="sc" id="s6">
+  <div class="fu d1">
+    <svg viewBox="0 0 200 40" style="width:clamp(100px,17vw,170px);display:block;margin:0 auto 10px;" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c9a84c"/><stop offset="50%" stop-color="#f5d77a"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="18" fill="none" stroke="url(#lg2)" stroke-width="1.8"/>
+      <circle cx="20" cy="20" r="12" fill="none" stroke="url(#lg2)" stroke-width="1.4"/>
+      <circle cx="20" cy="20" r="6"  fill="none" stroke="url(#lg2)" stroke-width="1.4"/>
+      <path d="M20 2L20 13 M20 27L20 38 M2 20L13 20 M27 20L38 20" stroke="url(#lg2)" stroke-width="1.8" fill="none"/>
+      <path d="M13 20 A8 8 0 1 1 20 12" stroke="url(#lg2)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <text x="46" y="27" font-family="'Titillium Web',sans-serif" font-size="19" font-weight="700" fill="url(#lg2)" letter-spacing="2">PROTOLIUM</text>
+    </svg>
+    <div style="font-size:clamp(6px,0.85vw,9px);letter-spacing:3px;color:#3a3a3a;text-align:center;margin-bottom:12px;">CRYPTO REAL ESTATE INTEGRATOR</div>
+  </div>
+  <div class="fu d2 h6" id="s6-h"></div>
+  <div class="fu d3 contacts">
+    <div class="ctrow"><span class="ico">✆</span><span id="s6-ph1"></span><span style="color:#2a2a2a;margin:0 4px;">·</span><span id="s6-ph2"></span></div>
+    <div class="ctrow"><span class="ico">✉</span><a href="mailto:emiliodh@gmail.com">emiliodh@gmail.com</a></div>
+    <div class="sep"></div>
+    <div class="linklbl" id="s6-lbl"></div>
+    <div class="linkurl"><a href="https://protolium.com/inbound/owner?cri_ref=CRI-TVBJSR9P">protolium.com/inbound/owner<br>?cri_ref=CRI-TVBJSR9P</a></div>
+    <div style="margin-top:8px;">
+      <a id="whatsapp-btn" href="https://wa.me/18293228166?text=Hola%20Emilio%2C%20quiero%20informaci%C3%B3n%20para%20vender%20mi%20propiedad%20con%20Protolium" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-family:'Titillium Web',sans-serif;font-size:clamp(9px,1.2vw,12px);font-weight:700;letter-spacing:1px;padding:6px 14px;border-radius:4px;text-decoration:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        ESCRIBIR POR WHATSAPP
+      </a>
+    </div>
+  </div>
+</div>
+
+<button class="ctrl" id="btnLang">EN</button>
+<button class="ctrl" id="btnPlay">⏸</button>
+<div id="dots">
+  <div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+  <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+</div>
+<div id="pbar"></div>
+</div>
+
+<script>
+const TX={
+  es:{
+    s1ey:"Para propietarios",
+    s1h1:"Su propiedad merece\nlegar a compradores en todo el mundo",
+    s1sub:"Existen inversores internacionales con capital listo para comprar. Solo falta la conexión correcta.",
+    s2t:"El mercado cripto busca inmuebles como el suyo",
+    s2l1:"inversores en activos\ncripto a nivel global",
+    s2l2:"en capital digital\nbuscando valor real",
+    s2l3:"países con liquidez\ncripto disponible",
+    s2note:"Una parte creciente de ese capital busca activos inmobiliarios en todo el mundo, incluido España y República Dominicana.",
+    s3h:"No necesita saber nada de criptomonedas",
+    s3b1:"<strong>Nosotros hacemos todo el trabajo</strong> técnico y jurídico. Usted solo decide vender su propiedad.",
+    s3b2:"<strong>Certificamos su inmueble</strong> ante compradores remotos internacionales con total transparencia.",
+    s3b3:"<strong>Verificamos la solvencia</strong> del comprador antes de que se firme cualquier compromiso.",
+    s4h:"Su propiedad, protegida en todo momento",
+    s4t1:"VERIFICACIÓN",s4d1:"Informe oficial de la propiedad para el comprador remoto. Confianza desde el primer contacto.",
+    s4t2:"TRAZABILIDAD",s4d2:"Auditamos el origen del capital. Sin sorpresas en notaría ni ante el banco.",
+    s4t3:"SEGURIDAD JURÍDICA",s4d3:"Operación 100% homologada según la legislación vigente.",
+    s4t4:"ACOMPAÑAMIENTO",s4d4:"Le guiamos en cada paso del proceso hasta el cierre de la venta.",
+    s5h:"Usted elige en qué moneda cobrar",
+    s5l1:"OPCIÓN PRINCIPAL",s5v1:"€ Euros",s5d1:"Cobra en euros en su cuenta bancaria habitual.",
+    s5l2:"TAMBIÉN POSIBLE",s5v2:"$ Dólares",s5d2:"USD u otras divisas internacionales.",
+    s5l3:"TAMBIÉN POSIBLE",s5v3:"$ Regionales",s5d3:"DOP, MXN, ARS u otras monedas locales.",
+    s5l4:"TAMBIÉN POSIBLE",s5v4:"Cripto",s5d4:"Bitcoin, USDT u otros activos digitales.",
+    s5note:"Protolium gestiona toda la conversión y garantiza el cumplimiento legal en cada caso.",
+    s6h:"Hablemos sin compromiso.\nAmplíe su mercado y venda\nmás rápido.",
+    s6ph1:"RD: +1 829-322-8166",
+    s6ph2:"ESP: +34 601 165 444",
+    s6lbl:"ACCESO DIRECTO — REGÍSTRATE COMO PROPIETARIO",
+  },
+  en:{
+    s1ey:"For property owners",
+    s1h1:"Your property deserves\na global audience of buyers",
+    s1sub:"International investors with ready capital are looking for properties like yours. The right connection is all it takes.",
+    s2t:"Crypto capital is looking for properties like yours",
+    s2l1:"crypto asset\ninvestors worldwide",
+    s2l2:"in digital capital\nseeking real value",
+    s2l3:"countries with available\ncrypto liquidity",
+    s2note:"A growing share of that capital actively seeks real estate assets worldwide, including Spain and the Dominican Republic.",
+    s3h:"You don't need to know anything about crypto",
+    s3b1:"<strong>We handle all technical and legal work</strong>. You simply decide to sell your property.",
+    s3b2:"<strong>We certify your property</strong> for remote international buyers with full transparency.",
+    s3b3:"<strong>We verify buyer solvency</strong> before any commitment is signed.",
+    s4h:"Your property, protected at every step",
+    s4t1:"VERIFICATION",s4d1:"Official property report for the remote buyer. Trust from the very first contact.",
+    s4t2:"TRACEABILITY",s4d2:"We audit the capital's origin. No surprises at the notary or the bank.",
+    s4t3:"LEGAL CERTAINTY",s4d3:"100% compliant operation under applicable law.",
+    s4t4:"FULL SUPPORT",s4d4:"We guide you at every step of the process until closing.",
+    s5h:"You choose which currency to receive",
+    s5l1:"PRIMARY OPTION",s5v1:"€ Euros",s5d1:"Receive euros directly in your usual bank account.",
+    s5l2:"ALSO AVAILABLE",s5v2:"$ Dollars",s5d2:"USD or other international currencies.",
+    s5l3:"ALSO AVAILABLE",s5v3:"Regional $",s5d3:"DOP, MXN, ARS or other local currencies.",
+    s5l4:"ALSO AVAILABLE",s5v4:"Crypto",s5d4:"Bitcoin, USDT or other digital assets.",
+    s5note:"Protolium manages all conversion and ensures legal compliance in every case.",
+    s6h:"Let's talk, no commitment.\nExpand your market and sell\nyour property faster.",
+    s6ph1:"DR: +1 829-322-8166",
+    s6ph2:"ESP: +34 601 165 444",
+    s6lbl:"DIRECT ACCESS — REGISTER AS OWNER",
+  }
+};
+
+let lang='es', cur=0, paused=false, timer=null, pStart=null, pElapsed=0, raf=null;
+const SCENE_IDS=['s1','s2','s3','s4','s5','s6'];
+const DURATIONS=[7000,8000,9000,9000,9000,12000];
+
+/* Pausa al tocar/clicar la pantalla */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('wrap').addEventListener('click',function(e){
+    if(e.target.closest('.ctrl')||e.target.closest('a')||e.target.closest('#whatsapp-btn'))return;
+    paused=!paused;
+    document.getElementById('btnPlay').textContent=paused?'▶':'⏸';
+    if(!paused){
+      pStart=performance.now();
+      const d=DURATIONS[cur];
+      startProgress(d);scheduleNext(d);
+    }else{
+      if(timer)clearTimeout(timer);
+      if(raf)cancelAnimationFrame(raf);
+      const bar=document.getElementById('pbar');
+      pElapsed=parseFloat(bar.style.width)/100*DURATIONS[cur];
+    }
+  });
+});
+
+function nl(s){return s.replace(/\n/g,'<br>');}
+
+function applyLang(){
+  const t=TX[lang];
+  document.getElementById('s1-ey').textContent=t.s1ey;
+  document.getElementById('s1-h1').innerHTML=nl(t.s1h1);
+  document.getElementById('s1-sub').textContent=t.s1sub;
+  document.getElementById('s2-t').textContent=t.s2t;
+  document.getElementById('s2-l1').innerHTML=nl(t.s2l1);
+  document.getElementById('s2-l2').innerHTML=nl(t.s2l2);
+  document.getElementById('s2-l3').innerHTML=nl(t.s2l3);
+  document.getElementById('s2-note').textContent=t.s2note;
+  document.getElementById('s3-h').innerHTML=nl(t.s3h);
+  document.getElementById('s3-b1').innerHTML=t.s3b1;
+  document.getElementById('s3-b2').innerHTML=t.s3b2;
+  document.getElementById('s3-b3').innerHTML=t.s3b3;
+  document.getElementById('s4-h').textContent=t.s4h;
+  ['1','2','3','4'].forEach(n=>{
+    document.getElementById('s4-t'+n).textContent=t['s4t'+n];
+    document.getElementById('s4-d'+n).textContent=t['s4d'+n];
+  });
+  document.getElementById('s5-h').textContent=t.s5h;
+  ['1','2','3','4'].forEach(n=>{
+    document.getElementById('s5-l'+n).textContent=t['s5l'+n];
+    document.getElementById('s5-v'+n).textContent=t['s5v'+n];
+    document.getElementById('s5-d'+n).textContent=t['s5d'+n];
+  });
+  document.getElementById('s5-note').textContent=t.s5note;
+  document.getElementById('s6-h').innerHTML=nl(t.s6h);
+  document.getElementById('s6-ph1').textContent=t.s6ph1;
+  document.getElementById('s6-ph2').textContent=t.s6ph2;
+  document.getElementById('s6-lbl').textContent=t.s6lbl;
+}
+
+function showScene(i){
+  SCENE_IDS.forEach((id,j)=>document.getElementById(id).classList.toggle('on',j===i));
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  cur=i;
+}
+
+function startProgress(dur){
+  if(raf)cancelAnimationFrame(raf);
+  const bar=document.getElementById('pbar');
+  pStart=performance.now();
+  function tick(now){
+    if(paused)return;
+    const el=(now-pStart)+pElapsed;
+    bar.style.width=Math.min(100,(el/dur)*100)+'%';
+    if(el<dur)raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+}
+
+function scheduleNext(dur){
+  if(timer)clearTimeout(timer);
+  const rem=dur-pElapsed;
+  timer=setTimeout(()=>{
+    pElapsed=0;
+    const next=(cur+1)%6;
+    showScene(next);
+    const d=DURATIONS[next];
+    startProgress(d);
+    scheduleNext(d);
+  },rem);
+}
+
+function startFrom(i){
+  pElapsed=0;
+  showScene(i);
+  const d=DURATIONS[i];
+  startProgress(d);
+  scheduleNext(d);
+}
+
+document.getElementById('btnLang').addEventListener('click',e=>{
+  e.stopPropagation();
+  lang=lang==='es'?'en':'es';
+  document.getElementById('btnLang').textContent=lang==='es'?'EN':'ES';
+  applyLang();
+});
+
+document.getElementById('btnPlay').addEventListener('click',e=>{
+  e.stopPropagation();
+  paused=!paused;
+  document.getElementById('btnPlay').textContent=paused?'▶':'⏸';
+  if(!paused){
+    pStart=performance.now();
+    const d=DURATIONS[cur];
+    startProgress(d);scheduleNext(d);
+  }else{
+    if(timer)clearTimeout(timer);
+    if(raf)cancelAnimationFrame(raf);
+    const bar=document.getElementById('pbar');
+    pElapsed=parseFloat(bar.style.width)/100*DURATIONS[cur];
+  }
+});
+
+/* Particle background */
+const cv=document.getElementById('bgc');
+const ctx=cv.getContext('2d');
+let pts=[];
+function resize(){
+  const w=document.getElementById('wrap');
+  cv.width=w.offsetWidth;cv.height=w.offsetHeight;
+}
+function initPts(){
+  pts=[];
+  for(let i=0;i<40;i++)pts.push({
+    x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:Math.random()*1.4+0.4,
+    vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
+    a:Math.random()*.5+.15
+  });
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(201,168,76,${p.a})`;ctx.fill();
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;
+    if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+  });
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize',()=>{resize();initPts();});
+resize();initPts();draw();
+
+applyLang();
+startFrom(0);
+</script>
